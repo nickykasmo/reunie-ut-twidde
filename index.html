@@ -96,7 +96,11 @@
   .legenda i{width:12px;height:12px;display:inline-block;border-radius:2px}
 
   /* formulier */
-  .formgrid{display:grid;grid-template-columns:1fr 1.25fr;gap:var(--space-6);align-items:start}
+  .formgrid{display:grid;gap:var(--space-5)}
+  .aside{max-width:640px}
+  .formkolommen{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6);align-items:start;margin-bottom:var(--space-5)}
+  .rij-nr{max-width:280px}
+  .formkolommen .kiezer-veld{max-width:none}
   .aside h2{font-size:clamp(40px,5vw,56px);margin-bottom:var(--space-4)}
   .aside ol{padding-left:22px;margin:0 0 var(--space-4)}
   .aside li{margin-bottom:var(--space-2)}
@@ -120,6 +124,29 @@
   .ok{display:none;padding:var(--space-4) 0;text-align:center}
   .ok h3{font-size:44px;color:var(--shirtblauw);margin:var(--space-4) 0 var(--space-2)}
 
+  /* veld */
+  .kiezer-veld{max-width:360px;margin:0 auto;position:relative;aspect-ratio:68/100;background:var(--shirtblauw);border-radius:var(--radius-kaart);overflow:hidden}
+  .kiezer-veld svg{position:absolute;inset:0;width:100%;height:100%}
+  .kiezer-veld svg *{fill:none;stroke:var(--wit);stroke-width:.35;opacity:.45}
+  .plek{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  .plek b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--wit);color:var(--shirtblauw);font:900 22px/1 var(--font-display);box-shadow:0 2px 6px rgba(15,28,63,.3);transition:transform .15s,background .15s}
+  .plek span{font:700 12px/1 var(--font-display);letter-spacing:.12em;color:var(--wit)}
+  .plek:hover b{transform:scale(1.08)}
+  input:checked+.plek b{background:var(--hoekvlaggeel);color:var(--inkt);transform:scale(1.15)}
+  input:checked+.plek span{color:var(--hoekvlaggeel)}
+  input:focus-visible+.plek b{outline:3px solid var(--wit);outline-offset:3px}
+
+  /* langs de lijn */
+  .kiezer-lijn{margin-top:var(--space-4)}
+  .kiezer-lijn > .etiket{display:block;color:var(--kantinegrijs);margin-bottom:var(--space-2)}
+  .chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+  .lijnchip{display:block;padding:10px var(--space-3);border-radius:var(--radius-kaart);background:var(--karton);cursor:pointer;transition:background .15s}
+  .lijnchip:hover{background:var(--vaalblauw)}
+  input:checked+.lijnchip{background:var(--hoekvlaggeel)}
+  input:focus-visible+.lijnchip{outline:3px solid var(--inkt);outline-offset:2px}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:480px){.plek b{width:36px;height:36px;font-size:18px}.plek span{font-size:10px}}
   /* spelerskaarten */
   .kop .zoek{width:280px;flex:none}
   .spelers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-4)}
@@ -159,7 +186,8 @@
     .velden div:first-child{grid-column:1/-1}
     .strook{padding:var(--space-4) var(--space-2)}
     .strook b{font-size:40px}
-    .herinnering,.uitslagen,.formgrid{grid-template-columns:1fr;gap:var(--space-5)}
+    .herinnering,.uitslagen,.formgrid,.formkolommen{grid-template-columns:1fr;gap:var(--space-5)}
+    .formkolommen .kiezer-veld{max-width:360px}
     .kop .zoek{width:100%}
     .kop{align-items:stretch}
     .score b{font-size:88px}
@@ -247,13 +275,11 @@
 
         <div class="paneel">
           <form id="form" novalidate>
+            <div class="formkolommen">
+              <div>
             <div class="row">
               <div><label class="f etiket" for="fn">Voornaam</label><input id="fn" type="text" required autocomplete="given-name"></div>
               <div><label class="f etiket" for="ln">Achternaam</label><input id="ln" type="text" autocomplete="family-name"></div>
-            </div>
-            <div class="row">
-              <div><label class="f etiket" for="pos">Positie <span class="opt">(optioneel)</span></label><input id="pos" type="text" maxlength="30" placeholder="Bijv. linksback"></div>
-              <div><label class="f etiket" for="nr">Favoriete rugnummer <span class="opt">(optioneel)</span></label><input id="nr" type="text" inputmode="numeric" maxlength="2" placeholder="1 – 99"></div>
             </div>
             <fieldset>
               <legend class="f etiket">Za 15 mei 2027</legend>
@@ -276,6 +302,30 @@
               <div><label class="f etiket" for="em">E-mail <span class="opt">(optioneel)</span></label><input id="em" type="email" autocomplete="email"></div>
             </div>
             <p class="hint klein">Alleen zichtbaar voor de organisatie.</p>
+            <div class="rij-nr">
+              <div><label class="f etiket" for="nr">Favoriete rugnummer <span class="opt">(optioneel)</span></label><input id="nr" type="text" inputmode="numeric" maxlength="2" placeholder="1 – 99"></div>
+            </div>
+              </div>
+              <div>
+            <fieldset>
+              <legend class="f etiket">Positie <span class="opt">(optioneel)</span></legend>
+              <div class="kiezer-veld">
+      <svg viewBox="0 0 68 100" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="3" y="3" width="62" height="94"/>
+        <line x1="3" y1="50" x2="65" y2="50"/>
+        <circle cx="34" cy="50" r="8"/>
+        <rect x="16" y="3" width="36" height="15"/><rect x="25" y="3" width="18" height="5"/>
+        <rect x="16" y="82" width="36" height="15"/><rect x="25" y="92" width="18" height="5"/>
+      </svg>
+                <div id="plekken"></div>
+              </div>
+              <div class="kiezer-lijn">
+                <span class="etiket">Langs de lijn</span>
+                <div class="chips" id="lijnplekken"></div>
+              </div>
+            </fieldset>
+              </div>
+            </div>
             <button class="knop knop--blauw" type="submit">Verstuur mijn keuze</button>
             <p id="err" class="fout" role="alert"></p>
           </form>
@@ -381,6 +431,28 @@ function renderRows(){
     <div class="status"><span class="chip etiket c-${p.d1}">15 mei · ${LABEL[p.d1]}</span><span class="chip etiket c-${p.d2}">22 mei · ${LABEL[p.d2]}</span></div></article>`).join("")
     :`<div class="leeg">${people.length?"Geen naam gevonden.":"Nog niemand heeft gereageerd. Wees de eerste!"}</div>`;
 }
+
+// Positiekiezer: radio's met name="pos", zodat f.pos.value de gekozen plek geeft.
+const VELD=[
+  {nr:9, k:"SP", naam:"Spits", x:50, y:17},
+  {nr:11,k:"LA", naam:"Linksbuiten", x:17, y:22},
+  {nr:7, k:"RA", naam:"Rechtsbuiten", x:83, y:22},
+  {nr:8, k:"LM", naam:"Linkermiddenvelder", x:27, y:47},
+  {nr:10,k:"RM", naam:"Rechtermiddenvelder", x:73, y:47},
+  {nr:6, k:"VM", naam:"Verdedigende middenvelder", x:50, y:58},
+  {nr:3, k:"LVV",naam:"Linksback", x:13, y:68},
+  {nr:5, k:"CV", naam:"Centrale verdediger", x:36, y:73},
+  {nr:4, k:"CV", naam:"Centrale verdediger", x:64, y:73},
+  {nr:2, k:"RVV",naam:"Rechtsback", x:87, y:68},
+  {nr:1, k:"KP", naam:"Keeper", x:50, y:89},
+];
+const LIJN=["Trainer","Assistent-trainer","Vlagger","Verzorger","Leider","Toeschouwer"];
+
+document.getElementById("plekken").innerHTML=VELD.map((p,i)=>
+  `<input class="sr" type="radio" name="pos" id="p${i}" value="${p.naam}">`+
+  `<label class="plek" for="p${i}" style="left:${p.x}%;top:${p.y}%"><b>${p.nr}</b><span>${p.k}</span><i class="sr">${p.naam}</i></label>`).join("");
+document.getElementById("lijnplekken").innerHTML=LIJN.map((n,i)=>
+  `<input class="sr" type="radio" name="pos" id="l${i}" value="${n}"><label class="lijnchip etiket" for="l${i}">${n}</label>`).join("");
 
 document.getElementById("q").addEventListener("input",renderRows);
 document.getElementById("form").addEventListener("submit",e=>{
