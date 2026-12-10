@@ -29,10 +29,19 @@ function verhaalHTML(v){
     ${foto?`<figure class="foto"><img src="${esc(foto)}" alt="Foto bij het verhaal van ${esc(v.datum)}" loading="lazy" referrerpolicy="no-referrer"><figcaption class="klein">Gedeeld op ${esc(v.datum)}</figcaption></figure>`:""}
     <div><span class="etiket herinnering__kop">Weet je nog? · ${esc(v.datum)}</span><div class="verhaal-tekst">${tekst}</div></div></article>`;
 }
+// Een rij met een datum begint een nieuw verhaal; rijen zonder datum horen bij het verhaal erboven.
+function groepeerVerhalen(rijen){
+  const lijst=[];
+  for(const r of rijen){
+    const datum=(r[0]||"").trim(), tekst=(r[1]||"").trim(), foto=(r[2]||"").trim();
+    if(datum) lijst.push({datum,tekst,foto});
+    else if(lijst.length&&(tekst||foto)){ const v=lijst[lijst.length-1]; if(tekst) v.tekst+=(v.tekst?"\n":"")+tekst; if(foto&&!v.foto) v.foto=foto; }
+  }
+  return lijst.filter(v=>v.tekst);
+}
 async function loadVerhalen(leeg){
   try{
-    const lijst=parseCSV(await (await fetch(VERHALEN_URL,{cache:"no-store"})).text()).slice(1)
-      .filter(r=>(r[1]||"").trim()).map(r=>({datum:(r[0]||"").trim(),tekst:r[1],foto:r[2]})).reverse();
+    const lijst=groepeerVerhalen(parseCSV(await (await fetch(VERHALEN_URL,{cache:"no-store"})).text()).slice(1)).reverse();
     if(!lijst.length){ if(leeg) document.getElementById("verhalen").innerHTML=leeg; return; }
     const [nieuw,...ouder]=lijst;
     document.getElementById("verhalen").innerHTML=verhaalHTML(nieuw)+ouder.map(v=>
