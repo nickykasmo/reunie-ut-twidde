@@ -81,6 +81,18 @@
   .citaat footer{font-style:normal;color:var(--kantinegrijs);margin-top:var(--space-3)}
   .herinnering p{margin:var(--space-4) 0 0}
   .herinnering__kop{display:block;color:var(--shirtblauw);margin-bottom:var(--space-3)}
+  .verhaal{align-items:start}
+  .verhaal.zonder-foto{grid-template-columns:1fr;max-width:720px}
+  .verhaal-tekst p{margin:0 0 var(--space-3)}
+  .verhaal-tekst p:first-child{font-size:22px;line-height:1.45}
+  .ouder{margin-top:var(--space-5);border-top:var(--krijtlijn) solid var(--karton)}
+  .ouder summary{cursor:pointer;padding:var(--space-4) 0;display:flex;gap:var(--space-3);align-items:baseline;list-style:none}
+  .ouder summary::-webkit-details-marker{display:none}
+  .ouder summary::before{content:"+";font:800 24px/1 var(--font-display);color:var(--shirtblauw);width:16px}
+  .ouder[open] summary::before{content:"–"}
+  .ouder summary .etiket{color:var(--shirtblauw);white-space:nowrap}
+  .ouder summary i{color:var(--kantinegrijs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ouder .verhaal{padding-bottom:var(--space-5)}
 
   /* secties */
   section{padding-top:var(--space-7)}
@@ -251,7 +263,8 @@
       </div>
     </article>
 
-    <section class="herinnering" aria-label="Herinnering">
+    <section id="verhalen" aria-label="Verhalen">
+     <div class="herinnering">
       <figure class="foto">
         <img src="kleedkamer.jpg" alt="Het elftal in de blauwe thuisshirts in de kleedkamer, luisterend naar de coach" width="960" height="540">
         <figcaption class="klein">Kleedkamer bij ODC, 12 maart 2017. Coach Willem aan het woord.</figcaption>
@@ -261,6 +274,7 @@
         <blockquote class="citaat">“…en zal ook deze overwinning weer gevierd worden alsof we de Champions League winnen.”<footer class="etiket">Wedstrijdverslag · ODC 2 – vv Haarsteeg 2 (1-2) · 2017</footer></blockquote>
         <p>Dit is er één. Op de reünie halen we ze allemaal op.</p>
       </div>
+     </div>
     </section>
 
     <section id="stand">
@@ -378,6 +392,8 @@ const ENTRY = {fn:"entry.541153304", ln:"entry.502473493", d1:"entry.1979313807"
 // Moet letterlijk gelijk zijn aan de antwoordopties per vraag in het formulier (15 mei heeft de typfout "Misschein").
 const FORM_VALUE = {d1:{ja:"Ja", misschien:"Misschein", nee:"Nee"}, d2:{ja:"Ja", misschien:"Misschien", nee:"Nee"}};
 // "Publiceren op internet"-link van alleen het tabblad Publiek (eindigt op output=csv). Leeg = voorbeelddata.
+// Tabblad Verhalen (kolommen: Datum, Verhaal, Foto). Laatst toegevoegde rij staat bovenaan.
+const VERHALEN_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSWnBH8ORzCUC9CcGEAyfsBdplOg3jfHs2tqH2lZ1f1teDah_p646gorGjAFPBKEJyFBwGnfjZLH9T_/pub?gid=1399232772&single=true&output=csv";
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSWnBH8ORzCUC9CcGEAyfsBdplOg3jfHs2tqH2lZ1f1teDah_p646gorGjAFPBKEJyFBwGnfjZLH9T_/pub?gid=1437942273&single=true&output=csv";
 
 function parseCSV(text){
@@ -489,6 +505,30 @@ document.getElementById("form").addEventListener("submit",e=>{
     btn.disabled=false;btn.textContent="Verstuur mijn keuze";
   });
 });
+
+// Google Drive-deellink → directe afbeelding; andere https-links ongewijzigd, al het andere genegeerd.
+function fotoUrl(u){
+  u=(u||"").trim(); const id=(u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/)||[])[1];
+  if(id) return `https://lh3.googleusercontent.com/d/${id}=w1200`;
+  return /^https:\/\//.test(u)?u:"";
+}
+function verhaalHTML(v){
+  const foto=fotoUrl(v.foto), tekst=v.tekst.split(/\n+/).map(t=>t.trim()).filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join("");
+  return `<article class="herinnering verhaal${foto?"":" zonder-foto"}">
+    ${foto?`<figure class="foto"><img src="${esc(foto)}" alt="Foto bij het verhaal van ${esc(v.datum)}" loading="lazy" referrerpolicy="no-referrer"><figcaption class="klein">Gedeeld op ${esc(v.datum)}</figcaption></figure>`:""}
+    <div><span class="etiket herinnering__kop">Weet je nog? · ${esc(v.datum)}</span><div class="verhaal-tekst">${tekst}</div></div></article>`;
+}
+async function loadVerhalen(){
+  try{
+    const lijst=parseCSV(await (await fetch(VERHALEN_URL,{cache:"no-store"})).text()).slice(1)
+      .filter(r=>(r[1]||"").trim()).map(r=>({datum:(r[0]||"").trim(),tekst:r[1],foto:r[2]})).reverse();
+    if(!lijst.length) return; // geen verhalen: het vaste voorbeeld blijft staan
+    const [nieuw,...ouder]=lijst;
+    document.getElementById("verhalen").innerHTML=verhaalHTML(nieuw)+ouder.map(v=>
+      `<details class="ouder"><summary><span class="etiket">${esc(v.datum)}</span><i>${esc(v.tekst.replace(/\s+/g," ").slice(0,200))}</i></summary>${verhaalHTML(v)}</details>`).join("");
+  }catch(e){ /* laden mislukt: het vaste voorbeeld blijft staan */ }
+}
+loadVerhalen();
 
 async function load(){
   if(CSV_URL){
