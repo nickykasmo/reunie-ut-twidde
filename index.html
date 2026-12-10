@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reünie van Ut Twidde · 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* Tokens uit de Ut Twidde-huisstijl (wedstrijdprogramma) */
+  :root{
+    --programmapapier:#f5efe2; --karton:#e9dfc8; --shirtblauw:#1d4eb0; --inkt:#0f1c3f;
+    --hoekvlaggeel:#f2b705; --vaalblauw:#c9d6ee; --kantinegrijs:#6b6458; --wit:#ffffff;
+    --schaduw-foto:0 1px 2px rgba(15,28,63,.14),0 10px 24px rgba(15,28,63,.14);
+    --space-1:4px; --space-2:8px; --space-3:16px; --space-4:24px; --space-5:40px; --space-6:64px; --space-7:104px;
+    --radius-kaart:4px; --krijtlijn:2px;
+    --font-display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",sans-serif;
+    --font-verhaal:Newsreader,Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--programmapapier);color:var(--inkt);font:400 18px/1.6 var(--font-verhaal);-webkit-font-smoothing:antialiased}
+  h1,h2,h3{margin:0;font-family:var(--font-display);font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:.95}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 var(--space-4)}
+  :focus-visible{outline:3px solid var(--inkt);outline-offset:3px}
+  .op-blauw :focus-visible{outline-color:var(--wit)}
+  .etiket{font-family:var(--font-display);font-weight:700;font-size:14px;line-height:1.2;letter-spacing:.14em;text-transform:uppercase}
+  .klein{font-size:14px;line-height:1.45;font-style:italic;color:var(--kantinegrijs)}
+
+  /* nav */
+  .nav{display:flex;align-items:center;justify-content:space-between;height:88px}
+  .nav img{height:44px;width:auto;display:block}
+
+  /* knoppen */
+  .knop{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);border:0;border-radius:var(--radius-kaart);padding:var(--space-3) var(--space-4);font:800 18px/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .15s}
+  .knop:hover{transform:translateY(-1px)}
+  .knop--hoofd{background:var(--hoekvlaggeel);color:var(--inkt)}
+  .knop--blauw{background:var(--shirtblauw);color:var(--wit);width:100%;padding:20px}
+  .knop--lijn{background:transparent;color:var(--inkt);box-shadow:inset 0 0 0 var(--krijtlijn) var(--inkt)}
+  .op-blauw .knop--lijn{color:var(--wit);box-shadow:inset 0 0 0 var(--krijtlijn) var(--wit)}
+  .knop[disabled]{opacity:.6;cursor:wait}
+
+  /* veldkop */
+  .veldkop{position:relative;overflow:hidden;background:var(--shirtblauw);color:var(--wit);padding:var(--space-6) var(--space-6) calc(var(--space-6) + 72px)}
+  .veldkop__lijnen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .veldkop__lijnen *{fill:none;stroke:var(--wit);stroke-width:var(--krijtlijn);opacity:.35}
+  .veldkop__inhoud{position:relative;max-width:640px}
+  .veldkop .etiket{color:var(--vaalblauw);display:block;margin-bottom:var(--space-3)}
+  .veldkop h1{font-size:clamp(52px,8.5vw,96px);line-height:.9}
+  .veldkop p{font-size:22px;line-height:1.45;margin:var(--space-4) 0 var(--space-5);max-width:34ch}
+  .acties{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+
+  /* kaartje (toegangsbewijs) */
+  .kaartje{position:relative;margin:-72px 0 0 var(--space-6);display:grid;grid-template-columns:1fr 168px;max-width:640px;background:var(--wit);border-radius:var(--radius-kaart);box-shadow:var(--schaduw-foto);
+    -webkit-mask:radial-gradient(circle 12px at calc(100% - 168px) 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 12px at calc(100% - 168px) 100%,transparent 98%,#000) bottom/100% 51% no-repeat;
+    mask:radial-gradient(circle 12px at calc(100% - 168px) 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 12px at calc(100% - 168px) 100%,transparent 98%,#000) bottom/100% 51% no-repeat}
+  .kaartje__hoofd{padding:var(--space-5)}
+  .kaartje h2{font-size:clamp(30px,4vw,44px);color:var(--shirtblauw);margin-bottom:var(--space-4)}
+  .velden{display:grid;grid-template-columns:repeat(3,auto);gap:var(--space-4);justify-content:start}
+  .velden .etiket{display:block;color:var(--kantinegrijs);margin-bottom:var(--space-1)}
+  .velden b{font:800 24px/1.1 var(--font-display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+  .strook{padding:var(--space-5) var(--space-4);background:var(--karton);border-left:2px dashed var(--kantinegrijs);border-radius:0 var(--radius-kaart) var(--radius-kaart) 0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;gap:var(--space-3)}
+  .strook b{font:900 64px/.82 var(--font-display);color:var(--shirtblauw)}
+
+  /* herinnering */
+  .herinnering{display:grid;grid-template-columns:1.2fr 1fr;gap:var(--space-6);align-items:center}
+  .foto{background:var(--wit);padding:var(--space-3) var(--space-3) var(--space-4);box-shadow:var(--schaduw-foto);transform:rotate(-1.5deg);border-radius:2px;margin:0}
+  .foto img{display:block;width:100%;height:auto}
+  .foto figcaption{margin-top:var(--space-3)}
+  .citaat{margin:0;font-size:clamp(26px,3vw,32px);line-height:1.2;font-style:italic}
+  .citaat footer{font-style:normal;color:var(--kantinegrijs);margin-top:var(--space-3)}
+  .herinnering p{margin:var(--space-4) 0 0}
+  .herinnering__kop{display:block;color:var(--shirtblauw);margin-bottom:var(--space-3)}
+
+  /* secties */
+  section{padding-top:var(--space-7)}
+  .kop{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-5)}
+  .kop h2{font-size:clamp(40px,5vw,56px)}
+  .kop p{margin:var(--space-2) 0 0;color:var(--kantinegrijs)}
+  .label{display:inline-block;padding:var(--space-2) var(--space-3);border-radius:var(--radius-kaart);background:var(--inkt);color:var(--wit)}
+  .label--geel{background:var(--hoekvlaggeel);color:var(--inkt)}
+
+  /* stand per datum */
+  .uitslagen{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+  .uitslag{background:var(--wit);border-radius:var(--radius-kaart);overflow:hidden}
+  .uitslag__band{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);background:var(--shirtblauw);color:var(--wit);padding:var(--space-3) var(--space-4);min-height:64px}
+  .uitslag__band h3{font-size:28px;letter-spacing:.04em}
+  .uitslag__lijf{padding:var(--space-4)}
+  .score{display:flex;align-items:flex-end;gap:var(--space-3);margin-bottom:var(--space-4)}
+  .score b{font:900 112px/.82 var(--font-display);color:var(--shirtblauw)}
+  .score span{padding-bottom:6px}
+  .balk{display:flex;height:16px;background:var(--karton);border-radius:2px;overflow:hidden;margin-bottom:var(--space-3)}
+  .balk i{display:block;height:100%;transition:width .6s}
+  .legenda{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);color:var(--kantinegrijs);font-size:16px}
+  .legenda span{display:flex;align-items:center;gap:var(--space-2)}
+  .legenda i{width:12px;height:12px;display:inline-block;border-radius:2px}
+
+  /* formulier */
+  .formgrid{display:grid;grid-template-columns:1fr 1.25fr;gap:var(--space-6);align-items:start}
+  .aside h2{font-size:clamp(40px,5vw,56px);margin-bottom:var(--space-4)}
+  .aside ol{padding-left:22px;margin:0 0 var(--space-4)}
+  .aside li{margin-bottom:var(--space-2)}
+  .aside li::marker{font-family:var(--font-display);font-weight:800;color:var(--shirtblauw)}
+  .paneel{background:var(--wit);border-radius:var(--radius-kaart);padding:var(--space-5);box-shadow:var(--schaduw-foto)}
+  label.f,legend.f{display:block;margin-bottom:var(--space-2)}
+  .opt{color:var(--kantinegrijs);letter-spacing:.04em;font-weight:700}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-bottom:var(--space-4)}
+  input[type=text],input[type=tel],input[type=email],input[type=search]{width:100%;padding:14px 16px;border:0;border-bottom:var(--krijtlijn) solid var(--inkt);border-radius:var(--radius-kaart) var(--radius-kaart) 0 0;background:var(--karton);color:var(--inkt);font:400 18px var(--font-verhaal)}
+  input[type=search]{background:var(--wit)}
+  input::placeholder{color:var(--kantinegrijs)}
+  fieldset{border:0;padding:0;margin:0 0 var(--space-4)}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--karton);padding:4px;border-radius:var(--radius-kaart)}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{text-align:center;padding:12px 8px;cursor:pointer;border-radius:2px;font:800 17px/1.2 var(--font-display);letter-spacing:.1em;text-transform:uppercase;transition:background .15s}
+  .seg label:hover{background:var(--programmapapier)}
+  .seg input:checked+label{background:var(--shirtblauw);color:var(--wit)}
+  .seg input:focus-visible+label{outline:3px solid var(--inkt);outline-offset:2px}
+  .hint{margin:calc(-1*var(--space-3)) 0 var(--space-4)}
+  .fout{color:#a3261b;font-size:16px;margin:var(--space-3) 0 0;min-height:1em}
+  .ok{display:none;padding:var(--space-4) 0;text-align:center}
+  .ok h3{font-size:44px;color:var(--shirtblauw);margin:var(--space-4) 0 var(--space-2)}
+
+  /* spelerskaarten */
+  .kop .zoek{width:280px;flex:none}
+  .spelers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-4)}
+  .speler{position:relative;background:var(--shirtblauw);color:var(--wit);border-radius:var(--radius-kaart);padding:56px var(--space-4) var(--space-4);min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--space-3)}
+  .speler svg{position:absolute;top:var(--space-4);left:var(--space-4);width:18px;height:18px;fill:var(--hoekvlaggeel)}
+  .speler h3{font-size:28px;letter-spacing:.04em;line-height:1.05}
+  .status{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+  .chip{padding:var(--space-2) var(--space-3);border-radius:var(--radius-kaart)}
+  .c-ja{background:var(--hoekvlaggeel);color:var(--inkt)}
+  .c-misschien{background:var(--vaalblauw);color:var(--inkt)}
+  .c-nee{box-shadow:inset 0 0 0 var(--krijtlijn) var(--vaalblauw);color:var(--wit)}
+  .leeg{grid-column:1/-1;padding:var(--space-5);text-align:center;color:var(--kantinegrijs);background:var(--karton);border-radius:var(--radius-kaart)}
+
+  /* sjaal + footer */
+  .sjaal{margin-top:var(--space-7);height:32px;background:repeating-linear-gradient(to bottom,var(--shirtblauw) 0 10px,var(--wit) 10px 14px,var(--shirtblauw) 14px 18px,var(--wit) 18px 22px,var(--shirtblauw) 22px 32px)}
+  .sjaal__band{background:var(--inkt);color:var(--wit);padding:var(--space-3) 0;overflow:hidden;white-space:nowrap}
+  .sjaal__band span{display:inline-flex;align-items:center;gap:var(--space-4);padding-right:var(--space-4)}
+  .sjaal__band svg{width:30px;height:18px;fill:var(--hoekvlaggeel)}
+  body>footer{background:var(--inkt);color:var(--vaalblauw)}
+  body>footer .wrap{padding-top:var(--space-6);padding-bottom:var(--space-6);display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap;font-size:16px}
+  body>footer img{height:40px;display:block}
+
+  @media (max-width:820px){
+    .veldkop{padding:var(--space-5) var(--space-4) calc(var(--space-5) + 56px)}
+    .veldkop p{font-size:19px}
+    .kaartje{margin:-56px 0 0;grid-template-columns:1fr 104px;
+      -webkit-mask:radial-gradient(circle 10px at calc(100% - 104px) 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 104px) 100%,transparent 98%,#000) bottom/100% 51% no-repeat;
+      mask:radial-gradient(circle 10px at calc(100% - 104px) 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 104px) 100%,transparent 98%,#000) bottom/100% 51% no-repeat}
+    .kaartje__hoofd{padding:var(--space-4)}
+    .velden{grid-template-columns:1fr 1fr;gap:var(--space-3)}
+    .velden div:first-child{grid-column:1/-1}
+    .strook{padding:var(--space-4) var(--space-2)}
+    .strook b{font-size:40px}
+    .herinnering,.uitslagen,.formgrid{grid-template-columns:1fr;gap:var(--space-5)}
+    .kop .zoek{width:100%}
+    .kop{align-items:stretch}
+    .score b{font-size:88px}
+  }
+  @media (max-width:480px){.row{grid-template-columns:1fr}.paneel{padding:var(--space-4)}.wrap{padding:0 var(--space-3)}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <nav class="nav">
+    <a href="#"><img src="logo-inkt.svg" alt="Ut Twidde"></a>
+    <a class="knop knop--lijn" href="#aanmelden">Aanmelden</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="veldkop op-blauw">
+      <svg class="veldkop__lijnen" viewBox="0 0 1032 560" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <rect x="24" y="24" width="984" height="512"/>
+        <line x1="800" y1="24" x2="800" y2="536"/>
+        <circle cx="800" cy="280" r="112"/>
+        <circle cx="800" cy="280" r="4" style="fill:var(--wit)"/>
+      </svg>
+      <div class="veldkop__inhoud">
+        <span class="etiket">Reünie van Ut Twidde · voorjaar 2027</span>
+        <h1>Eén keer nog de kleedkamer vol</h1>
+        <p>Iedereen die ooit het shirt droeg, komt nog één keer bij elkaar. Laat weten welke datum jou past, dan kiezen we de dag waarop de meeste mensen kunnen.</p>
+        <div class="acties">
+          <a class="knop knop--hoofd" href="#aanmelden">Ik ben erbij</a>
+          <a class="knop knop--lijn" href="#wie">Wie komen er?</a>
+        </div>
+      </div>
+    </div>
+
+    <article class="kaartje" aria-label="Praktische informatie">
+      <div class="kaartje__hoofd">
+        <h2>Toegangsbewijs</h2>
+        <div class="velden">
+          <div><span class="etiket">Datum</span><b>15 of 22 mei</b></div>
+          <div><span class="etiket">Aftrap</span><b>16:00</b></div>
+          <div><span class="etiket">Eindsignaal</span><b>22:00</b></div>
+        </div>
+      </div>
+      <div class="strook">
+        <span class="etiket">Vak kantine</span>
+        <b>2027</b>
+        <span class="etiket">Café afgehuurd</span>
+      </div>
+    </article>
+
+    <section class="herinnering" aria-label="Herinnering">
+      <figure class="foto">
+        <img src="kleedkamer.jpg" alt="Het elftal in de blauwe thuisshirts in de kleedkamer, luisterend naar de coach" width="960" height="540">
+        <figcaption class="klein">Kleedkamer bij ODC, 12 maart 2017. Coach Willem aan het woord.</figcaption>
+      </figure>
+      <div>
+        <span class="etiket herinnering__kop">Weet je nog?</span>
+        <blockquote class="citaat">“…en zal ook deze overwinning weer gevierd worden alsof we de Champions League winnen.”<footer class="etiket">Wedstrijdverslag · ODC 2 – vv Haarsteeg 2 (1-2) · 2017</footer></blockquote>
+        <p>Dit is er één. Op de reünie halen we ze allemaal op.</p>
+      </div>
+    </section>
+
+    <section id="stand">
+      <div class="kop">
+        <div><h2>Stand van zaken</h2><p id="totaal">0 reacties tot nu toe</p></div>
+        <span class="label etiket">Datum nog niet vastgezet</span>
+      </div>
+      <div class="uitslagen" id="dates"></div>
+    </section>
+
+    <section id="aanmelden">
+      <div class="formgrid">
+        <div class="aside">
+          <h2>Ben jij erbij?</h2>
+          <ol>
+            <li>Vul je naam in</li>
+            <li>Geef per datum aan of je kunt</li>
+            <li>Laat eventueel je telefoon of e-mail achter, dan houden we je op de hoogte</li>
+          </ol>
+          <p class="klein" style="margin:0">Je telefoonnummer en e-mailadres ziet alleen de organisatie. Op deze pagina staan alleen je naam en je keuze.</p>
+        </div>
+
+        <div class="paneel">
+          <form id="form" novalidate>
+            <div class="row">
+              <div><label class="f etiket" for="fn">Voornaam</label><input id="fn" type="text" required autocomplete="given-name"></div>
+              <div><label class="f etiket" for="ln">Achternaam</label><input id="ln" type="text" autocomplete="family-name"></div>
+            </div>
+            <fieldset>
+              <legend class="f etiket">Za 15 mei 2027</legend>
+              <div class="seg">
+                <input type="radio" name="d1" id="d1j" value="ja"><label for="d1j">Ja</label>
+                <input type="radio" name="d1" id="d1m" value="misschien"><label for="d1m">Misschien</label>
+                <input type="radio" name="d1" id="d1n" value="nee"><label for="d1n">Nee</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="f etiket">Za 22 mei 2027</legend>
+              <div class="seg">
+                <input type="radio" name="d2" id="d2j" value="ja"><label for="d2j">Ja</label>
+                <input type="radio" name="d2" id="d2m" value="misschien"><label for="d2m">Misschien</label>
+                <input type="radio" name="d2" id="d2n" value="nee"><label for="d2n">Nee</label>
+              </div>
+            </fieldset>
+            <div class="row">
+              <div><label class="f etiket" for="tel">Telefoon <span class="opt">(optioneel)</span></label><input id="tel" type="tel" autocomplete="tel"></div>
+              <div><label class="f etiket" for="em">E-mail <span class="opt">(optioneel)</span></label><input id="em" type="email" autocomplete="email"></div>
+            </div>
+            <p class="hint klein">Alleen zichtbaar voor de organisatie.</p>
+            <button class="knop knop--blauw" type="submit">Verstuur mijn keuze</button>
+            <p id="err" class="fout" role="alert"></p>
+          </form>
+          <div class="ok" id="ok" aria-live="polite">
+            <span class="label label--geel etiket">Aangemeld</span>
+            <h3>Top, <span id="okname"></span>!</h3>
+            <p style="color:var(--kantinegrijs);margin:0">Je staat in de lijst. Zodra de datum vaststaat, hoor je het.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="wie">
+      <div class="kop">
+        <div><h2>Wie komen er?</h2><p>Iedereen die al heeft gereageerd</p></div>
+        <input class="zoek" type="search" id="q" placeholder="Zoek een naam…" aria-label="Zoek een naam">
+      </div>
+      <div class="spelers" id="rows"></div>
+    </section>
+  </div>
+
+  <div class="sjaal" aria-hidden="true"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="stier" viewBox="1 31 139 84"><path d="M 122.519531 64.183594 L 131.179688 66.167969 L 135.710938 62.382812 L 133.445312 54.445312 L 125.734375 45.988281 L 139.222656 31.097656 L 136.523438 41.070312 L 129.96875 45.976562 L 136.363281 52.988281 L 140.046875 63.675781 L 132.546875 70.972656 L 122.074219 70.519531 L 124.441406 76.792969 L 124.699219 85.886719 L 130.230469 91.964844 L 135.019531 106.558594 L 134.464844 107.976562 L 134.613281 114.695312 L 126.3125 114.707031 L 127.804688 109.542969 L 129.390625 107.582031 L 126.667969 101.679688 L 122.074219 97.636719 L 109.265625 94.058594 L 100.421875 86.996094 L 99.941406 81.710938 L 96.847656 71.566406 L 98.339844 81.5 L 97.773438 86.148438 L 69.765625 85.160156 L 70.121094 80.675781 L 68.222656 85.417969 L 56.90625 93.605469 L 63.507812 99.925781 L 69.382812 93.605469 L 76.21875 94.554688 L 72.90625 99.484375 L 70.269531 99.335938 L 66.15625 105.363281 L 48.382812 99.632812 L 46.324219 91.398438 L 51.027344 82.71875 L 49.09375 75.507812 L 48.234375 66.5625 L 47.382812 75.507812 L 48.542969 81.5625 L 40.597656 80.675781 L 31.136719 72.664062 L 25.199219 73.042969 L 30.582031 73.992188 L 38.96875 82.585938 L 42.777344 89.265625 L 43.207031 92.324219 L 40.65625 92.617188 L 40.816406 96.070312 L 38.171875 99.164062 L 29.804688 95.738281 L 23.636719 96.511719 L 18.78125 93.085938 L 4.261719 99.941406 L 15.480469 86.800781 L 1.304688 95.882812 L 10.851562 84.421875 L 18.5625 59.363281 L 48.542969 33.207031 L 81.722656 46.714844 L 109.78125 57.15625 L 122.519531 64.183594"/></symbol></svg>
+  <div class="sjaal__band etiket" aria-hidden="true"><span>Ut Twidde<svg><use href="#stier"/></svg></span><span>Stieren<svg><use href="#stier"/></svg></span><span>Ut Twidde<svg><use href="#stier"/></svg></span><span>Stieren<svg><use href="#stier"/></svg></span><span>Ut Twidde<svg><use href="#stier"/></svg></span><span>Stieren<svg><use href="#stier"/></svg></span><span>Ut Twidde<svg><use href="#stier"/></svg></span><span>Stieren<svg><use href="#stier"/></svg></span></div>
+  <div class="sjaal" style="margin-top:0" aria-hidden="true"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="logo-wit.svg" alt="Ut Twidde">
+    <span>Vragen? Stuur de organisatie een berichtje.</span>
+  </div>
+</footer>
+
+<script>
+// ---- Koppeling met Google ----
+const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSfxHPkNQKKcSEmg2JtYUep91DXXJ6GRWRZbA7gRFYuCJ5LZhA/formResponse";
+const ENTRY = {fn:"entry.541153304", ln:"entry.502473493", d1:"entry.1979313807", d2:"entry.707117520", tel:"entry.1087651331", em:"entry.1334043404"};
+// Moet letterlijk gelijk zijn aan de antwoordopties in het formulier (daar staat nu de typfout "Misschein").
+const FORM_VALUE = {ja:"Ja", misschien:"Misschein", nee:"Nee"};
+// "Publiceren op internet"-link van alleen het tabblad Publiek (eindigt op output=csv). Leeg = voorbeelddata.
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSWnBH8ORzCUC9CcGEAyfsBdplOg3jfHs2tqH2lZ1f1teDah_p646gorGjAFPBKEJyFBwGnfjZLH9T_/pub?gid=1437942273&single=true&output=csv";
+
+function parseCSV(text){
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){ if(ch=='"'){ if(text[i+1]=='"'){cell+='"';i++} else q=false } else cell+=ch }
+    else if(ch=='"') q=true;
+    else if(ch==','){row.push(cell);cell=""}
+    else if(ch=='\n'||ch=='\r'){ if(ch=='\r'&&text[i+1]=='\n')i++; row.push(cell);rows.push(row);row=[];cell="" }
+    else cell+=ch;
+  }
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return rows;
+}
+const normVote=v=>{v=(v||"").trim().toLowerCase();return v==="ja"?"ja":v.startsWith("missch")?"misschien":v==="nee"?"nee":null};
+
+// Voorbeelddata, alleen gebruikt zolang CSV_URL leeg is.
+let people = [
+  ["Gert","Nijhuis","ja","misschien"],["Henk","ter Horst","ja","ja"],["Marieke","Oude Luttikhuis","misschien","ja"],
+  ["Johan","Bekker","ja","nee"],["Sanne","Wolters","nee","ja"],["Bennie","Kamphuis","ja","ja"],
+  ["Anouk","Pierik","ja","misschien"],["Erwin","Leferink","misschien","misschien"],["Ria","Brinkhuis","ja","nee"],
+  ["Tom","Grootenhuis","nee","ja"],["Hilde","Smit","ja","ja"],["Dennis","Weustink","ja","misschien"],
+  ["Lotte","Vos","misschien","ja"],["Arjan","Morsink","ja","nee"]
+].map(([firstName,lastName,d1,d2])=>({firstName,lastName,d1,d2}));
+
+const DATES=[{key:"d1",day:"Zaterdag",label:"15 mei"},{key:"d2",day:"Zaterdag",label:"22 mei"}];
+const LABEL={ja:"Ja",misschien:"Misschien",nee:"Nee"};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function count(k){const c={ja:0,misschien:0,nee:0};people.forEach(p=>c[p[k]]++);return c}
+
+function renderDates(){
+  const cs=DATES.map(d=>count(d.key));
+  const score=c=>c.ja*2+c.misschien; // shortcut: ja telt dubbel; vervang door echte beslisregel als de organisatie die heeft
+  const lead=score(cs[0])===score(cs[1])?-1:(score(cs[0])>score(cs[1])?0:1);
+  document.getElementById("totaal").textContent=`${people.length} ${people.length===1?"reactie":"reacties"} tot nu toe`;
+  document.getElementById("dates").innerHTML=DATES.map((d,i)=>{
+    const c=cs[i],n=people.length||1,w=k=>(c[k]/n*100).toFixed(1)+"%";
+    return `<article class="uitslag">
+      <div class="uitslag__band"><h3>${d.day} ${d.label}</h3>${i===lead?'<span class="label label--geel etiket">Meeste stemmen</span>':""}</div>
+      <div class="uitslag__lijf">
+        <div class="score"><b>${c.ja}</b><span class="etiket">${c.ja===1?"is":"zijn"} er zeker bij</span></div>
+        <div class="balk" role="img" aria-label="${c.ja} ja, ${c.misschien} misschien, ${c.nee} nee"><i style="width:${w("ja")};background:var(--shirtblauw)"></i><i style="width:${w("misschien")};background:var(--vaalblauw)"></i></div>
+        <div class="legenda">
+          <span><i style="background:var(--shirtblauw)"></i>${c.ja} ja</span>
+          <span><i style="background:var(--vaalblauw)"></i>${c.misschien} misschien</span>
+          <span><i style="background:var(--karton);box-shadow:inset 0 0 0 1px var(--kantinegrijs)"></i>${c.nee} nee</span>
+        </div>
+      </div>
+    </article>`}).join("");
+}
+
+function renderRows(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const list=people.filter(p=>(p.firstName+" "+p.lastName).toLowerCase().includes(q))
+    .sort((a,b)=>a.firstName.localeCompare(b.firstName,"nl"));
+  const ster='<svg viewBox="52 5 29 30" aria-hidden="true"><path d="M 62.984375 26.0625 L 69.214844 34.496094 L 70.914062 24.183594 L 80.878906 20.910156 L 71.554688 16.082031 L 71.460938 5.652344 L 64.003906 12.945312 L 54.003906 9.746094 L 58.714844 19.117188 L 52.609375 27.597656 Z"/></svg>';
+  document.getElementById("rows").innerHTML=list.length?list.map(p=>`
+    <article class="speler">${ster}<h3>${esc(p.firstName+" "+p.lastName)}</h3>
+    <div class="status"><span class="chip etiket c-${p.d1}">15 mei · ${LABEL[p.d1]}</span><span class="chip etiket c-${p.d2}">22 mei · ${LABEL[p.d2]}</span></div></article>`).join("")
+    :`<div class="leeg">${people.length?"Geen naam gevonden.":"Nog niemand heeft gereageerd. Wees de eerste!"}</div>`;
+}
+
+document.getElementById("q").addEventListener("input",renderRows);
+document.getElementById("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=e.target,fn=f.fn.value.trim(),d1=f.d1.value,d2=f.d2.value,err=document.getElementById("err");
+  if(!fn){err.textContent="Vul je voornaam in.";f.fn.focus();return}
+  if(!d1||!d2){err.textContent="Kies voor beide datums ja, misschien of nee.";return}
+  const ln=f.ln.value.trim().slice(0,60), btn=f.querySelector("button");
+  const body=new URLSearchParams({[ENTRY.fn]:fn.slice(0,60),[ENTRY.ln]:ln,[ENTRY.d1]:FORM_VALUE[d1],[ENTRY.d2]:FORM_VALUE[d2],
+    [ENTRY.tel]:f.tel.value.trim().slice(0,40),[ENTRY.em]:f.em.value.trim().slice(0,120)});
+  btn.disabled=true;btn.textContent="Versturen…";err.textContent="";
+  // no-cors: Google geeft geen leesbaar antwoord terug; alleen een netwerkfout is detecteerbaar.
+  fetch(FORM_ACTION,{method:"POST",mode:"no-cors",body}).then(()=>{
+    people.push({firstName:fn.slice(0,60),lastName:ln,d1,d2}); // direct tonen; de CSV loopt een paar minuten achter
+    document.getElementById("okname").textContent=fn;
+    f.style.display="none";document.getElementById("ok").style.display="block";
+    renderDates();renderRows();
+  }).catch(()=>{
+    err.textContent="Versturen lukte niet. Controleer je internetverbinding en probeer het opnieuw.";
+    btn.disabled=false;btn.textContent="Verstuur mijn keuze";
+  });
+});
+
+async function load(){
+  if(CSV_URL){
+    try{
+      const rows=parseCSV(await (await fetch(CSV_URL,{cache:"no-store"})).text()).slice(1);
+      people=rows.filter(r=>(r[0]||"").trim()).map(r=>({firstName:r[0].trim(),lastName:(r[1]||"").trim(),d1:normVote(r[2]),d2:normVote(r[3])}))
+        .filter(p=>p.d1&&p.d2);
+    }catch(e){ people=[]; renderDates(); document.getElementById("rows").innerHTML='<div class="leeg">De lijst kon niet worden geladen.</div>'; return; }
+  }
+  renderDates();renderRows();
+}
+load();
+</script>
+</body>
+</html>
