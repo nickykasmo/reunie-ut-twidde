@@ -123,9 +123,12 @@
   /* spelerskaarten */
   .kop .zoek{width:280px;flex:none}
   .spelers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-4)}
-  .speler{position:relative;background:var(--shirtblauw);color:var(--wit);border-radius:var(--radius-kaart);padding:56px var(--space-4) var(--space-4);min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--space-3)}
+  .speler{position:relative;background:var(--shirtblauw);color:var(--wit);border-radius:var(--radius-kaart);padding:56px var(--space-4) var(--space-4);min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--space-3)}
   .speler svg{position:absolute;top:var(--space-4);left:var(--space-4);width:18px;height:18px;fill:var(--hoekvlaggeel)}
   .speler h3{font-size:28px;letter-spacing:.04em;line-height:1.05}
+  .speler__nr{position:absolute;top:var(--space-3);right:var(--space-4);font:900 96px/.82 var(--font-display)}
+  .speler:has(.speler__nr){padding-top:124px}
+  .speler__pos{color:var(--vaalblauw);margin-top:calc(-1*var(--space-2))}
   .status{display:flex;flex-wrap:wrap;gap:var(--space-2)}
   .chip{padding:var(--space-2) var(--space-3);border-radius:var(--radius-kaart)}
   .c-ja{background:var(--hoekvlaggeel);color:var(--inkt)}
@@ -248,6 +251,10 @@
               <div><label class="f etiket" for="fn">Voornaam</label><input id="fn" type="text" required autocomplete="given-name"></div>
               <div><label class="f etiket" for="ln">Achternaam</label><input id="ln" type="text" autocomplete="family-name"></div>
             </div>
+            <div class="row">
+              <div><label class="f etiket" for="pos">Positie <span class="opt">(optioneel)</span></label><input id="pos" type="text" maxlength="30" placeholder="Bijv. linksback"></div>
+              <div><label class="f etiket" for="nr">Favoriete rugnummer <span class="opt">(optioneel)</span></label><input id="nr" type="text" inputmode="numeric" maxlength="2" placeholder="1 – 99"></div>
+            </div>
             <fieldset>
               <legend class="f etiket">Za 15 mei 2027</legend>
               <div class="seg">
@@ -306,9 +313,10 @@
 <script>
 // ---- Koppeling met Google ----
 const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSfxHPkNQKKcSEmg2JtYUep91DXXJ6GRWRZbA7gRFYuCJ5LZhA/formResponse";
-const ENTRY = {fn:"entry.541153304", ln:"entry.502473493", d1:"entry.1979313807", d2:"entry.707117520", tel:"entry.1087651331", em:"entry.1334043404"};
-// Moet letterlijk gelijk zijn aan de antwoordopties in het formulier (daar staat nu de typfout "Misschein").
-const FORM_VALUE = {ja:"Ja", misschien:"Misschein", nee:"Nee"};
+const ENTRY = {fn:"entry.541153304", ln:"entry.502473493", d1:"entry.1979313807", d2:"entry.707117520", tel:"entry.1087651331", em:"entry.1334043404",
+  pos:"entry.742576733", nr:"entry.2080314009"};
+// Moet letterlijk gelijk zijn aan de antwoordopties per vraag in het formulier (15 mei heeft de typfout "Misschein").
+const FORM_VALUE = {d1:{ja:"Ja", misschien:"Misschein", nee:"Nee"}, d2:{ja:"Ja", misschien:"Misschien", nee:"Nee"}};
 // "Publiceren op internet"-link van alleen het tabblad Publiek (eindigt op output=csv). Leeg = voorbeelddata.
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSWnBH8ORzCUC9CcGEAyfsBdplOg3jfHs2tqH2lZ1f1teDah_p646gorGjAFPBKEJyFBwGnfjZLH9T_/pub?gid=1437942273&single=true&output=csv";
 
@@ -369,7 +377,7 @@ function renderRows(){
     .sort((a,b)=>a.firstName.localeCompare(b.firstName,"nl"));
   const ster='<svg viewBox="52 5 29 30" aria-hidden="true"><path d="M 62.984375 26.0625 L 69.214844 34.496094 L 70.914062 24.183594 L 80.878906 20.910156 L 71.554688 16.082031 L 71.460938 5.652344 L 64.003906 12.945312 L 54.003906 9.746094 L 58.714844 19.117188 L 52.609375 27.597656 Z"/></svg>';
   document.getElementById("rows").innerHTML=list.length?list.map(p=>`
-    <article class="speler">${ster}<h3>${esc(p.firstName+" "+p.lastName)}</h3>
+    <article class="speler">${ster}${p.nr?`<span class="speler__nr" aria-label="rugnummer ${p.nr}">${p.nr}</span>`:""}<h3>${esc(p.firstName+" "+p.lastName)}</h3>${p.pos?`<span class="etiket speler__pos">${esc(p.pos)}</span>`:""}
     <div class="status"><span class="chip etiket c-${p.d1}">15 mei · ${LABEL[p.d1]}</span><span class="chip etiket c-${p.d2}">22 mei · ${LABEL[p.d2]}</span></div></article>`).join("")
     :`<div class="leeg">${people.length?"Geen naam gevonden.":"Nog niemand heeft gereageerd. Wees de eerste!"}</div>`;
 }
@@ -380,13 +388,17 @@ document.getElementById("form").addEventListener("submit",e=>{
   const f=e.target,fn=f.fn.value.trim(),d1=f.d1.value,d2=f.d2.value,err=document.getElementById("err");
   if(!fn){err.textContent="Vul je voornaam in.";f.fn.focus();return}
   if(!d1||!d2){err.textContent="Kies voor beide datums ja, misschien of nee.";return}
+  const pos=f.pos.value.trim().slice(0,30), nr=f.nr.value.trim();
+  if(nr&&!/^[1-9][0-9]?$/.test(nr)){err.textContent="Vul een rugnummer van 1 tot en met 99 in.";f.nr.focus();return}
   const ln=f.ln.value.trim().slice(0,60), btn=f.querySelector("button");
-  const body=new URLSearchParams({[ENTRY.fn]:fn.slice(0,60),[ENTRY.ln]:ln,[ENTRY.d1]:FORM_VALUE[d1],[ENTRY.d2]:FORM_VALUE[d2],
+  const body=new URLSearchParams({[ENTRY.fn]:fn.slice(0,60),[ENTRY.ln]:ln,[ENTRY.d1]:FORM_VALUE.d1[d1],[ENTRY.d2]:FORM_VALUE.d2[d2],
     [ENTRY.tel]:f.tel.value.trim().slice(0,40),[ENTRY.em]:f.em.value.trim().slice(0,120)});
+  if(ENTRY.pos)body.set(ENTRY.pos,pos);
+  if(ENTRY.nr)body.set(ENTRY.nr,nr);
   btn.disabled=true;btn.textContent="Versturen…";err.textContent="";
   // no-cors: Google geeft geen leesbaar antwoord terug; alleen een netwerkfout is detecteerbaar.
   fetch(FORM_ACTION,{method:"POST",mode:"no-cors",body}).then(()=>{
-    people.push({firstName:fn.slice(0,60),lastName:ln,d1,d2}); // direct tonen; de CSV loopt een paar minuten achter
+    people.push({firstName:fn.slice(0,60),lastName:ln,d1,d2,pos,nr}); // direct tonen; de CSV loopt een paar minuten achter
     document.getElementById("okname").textContent=fn;
     f.style.display="none";document.getElementById("ok").style.display="block";
     renderDates();renderRows();
@@ -400,7 +412,7 @@ async function load(){
   if(CSV_URL){
     try{
       const rows=parseCSV(await (await fetch(CSV_URL,{cache:"no-store"})).text()).slice(1);
-      people=rows.filter(r=>(r[0]||"").trim()).map(r=>({firstName:r[0].trim(),lastName:(r[1]||"").trim(),d1:normVote(r[2]),d2:normVote(r[3])}))
+      people=rows.filter(r=>(r[0]||"").trim()).map(r=>({firstName:r[0].trim(),lastName:(r[1]||"").trim(),d1:normVote(r[2]),d2:normVote(r[3]),pos:(r[4]||"").trim().slice(0,30),nr:/^[1-9][0-9]?$/.test((r[5]||"").trim())?r[5].trim():""}))
         .filter(p=>p.d1&&p.d2);
     }catch(e){ people=[]; renderDates(); document.getElementById("rows").innerHTML='<div class="leeg">De lijst kon niet worden geladen.</div>'; return; }
   }
